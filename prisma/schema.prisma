@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AppointmentStatus {
+  scheduled
+  completed
+  canceled
+}
+
+model Medspa {
+  id           String        @id @default(uuid())
+  name         String
+  phoneNumber  String        @map("phone_number")
+  email        String
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  address      Address?
+  services     Service[]
+  appointments Appointment[]
+
+  @@map("medspas")
+}
+
+model Address {
+  id             String   @id @default(uuid())
+  streetAddress  String   @map("street_address")
+  streetAddress2 String?  @map("street_address_2")
+  city           String
+  state          String
+  zipCode        String   @map("zip_code")
+  medspaId       String   @unique @map("medspa_id")
+  medspa         Medspa   @relation(fields: [medspaId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("addresses")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Int // cents
+  duration    Int // minutes
+  medspa      Medspa   @relation(fields: [medspaId], references: [id], onDelete: Cascade)
+  medspaId    String   @map("medspa_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  appointments AppointmentService[]
+
+  @@map("services")
+}
+
+model Appointment {
+  id            String               @id @default(uuid())
+  medspaId      String               @map("medspa_id")
+  startTime     DateTime             @map("start_time")
+  status        AppointmentStatus    @default(scheduled)
+  totalDuration Int                  @map("total_duration") // derived from services and denormalized for reads
+  totalPrice    Int                  @map("total_price") // derived from services and denormalized for reads
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+  medspa        Medspa               @relation(fields: [medspaId], references: [id], onDelete: Cascade)
+  services      AppointmentService[]
+
+  @@map("appointments")
+}
+
+model AppointmentService {
+  id            String   @id @default(uuid())
+  appointmentId String   @map("appointment_id")
+  serviceId     String   @map("service_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  service     Service     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([appointmentId, serviceId])
+  @@map("appointment_services")
+}
