@@ -10,9 +10,9 @@ datasource db {
 }
 
 enum AppointmentStatus {
-  scheduled
-  completed
-  canceled
+  SCHEDULED
+  COMPLETED
+  CANCELLED
 }
 
 model Medspa {
@@ -64,7 +64,7 @@ model Appointment {
   id            String               @id @default(uuid())
   medspaId      String               @map("medspa_id")
   startTime     DateTime             @map("start_time")
-  status        AppointmentStatus    @default(scheduled)
+  status        AppointmentStatus    @default(SCHEDULED)
   totalDuration Int                  @map("total_duration") // derived from services and denormalized for reads
   totalPrice    Int                  @map("total_price") // derived from services and denormalized for reads
   createdAt     DateTime             @default(now()) @map("created_at")

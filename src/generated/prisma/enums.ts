@@ -9,7 +9,10 @@
 * 🟢 You can import this file directly.
 */
 
+export const AppointmentStatus = {
+  SCHEDULED: 'SCHEDULED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
 
-
-// This file is empty because there are no enums in the schema.
-export {}
+export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus]

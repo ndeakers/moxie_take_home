@@ -8,5 +8,9 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/User'
+export type * from './models/Medspa'
+export type * from './models/Address'
+export type * from './models/Service'
+export type * from './models/Appointment'
+export type * from './models/AppointmentService'
 export type * from './commonInputTypes'

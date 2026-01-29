@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.2.0",
   "engineVersion": "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3",
   "activeProvider": "postgresql",
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel User {\n  id        String   @id @default(uuid())\n  firstName String   @map(\"first_name\")\n  lastName  String   @map(\"last_name\")\n  email     String   @unique @map(\"email\")\n  createdAt DateTime @default(now()) @map(\"created_at\")\n  updatedAt DateTime @updatedAt @map(\"updated_at\")\n\n  @@map(\"users\")\n}\n",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nenum AppointmentStatus {\n  SCHEDULED\n  COMPLETED\n  CANCELLED\n}\n\nmodel Medspa {\n  id           String        @id @default(uuid())\n  name         String\n  phoneNumber  String        @map(\"phone_number\")\n  email        String\n  createdAt    DateTime      @default(now()) @map(\"created_at\")\n  updatedAt    DateTime      @updatedAt @map(\"updated_at\")\n  address      Address?\n  services     Service[]\n  appointments Appointment[]\n\n  @@map(\"medspas\")\n}\n\nmodel Address {\n  id             String   @id @default(uuid())\n  streetAddress  String   @map(\"street_address\")\n  streetAddress2 String?  @map(\"street_address_2\")\n  city           String\n  state          String\n  zipCode        String   @map(\"zip_code\")\n  medspaId       String   @unique @map(\"medspa_id\")\n  medspa         Medspa   @relation(fields: [medspaId], references: [id], onDelete: Cascade)\n  createdAt      DateTime @default(now()) @map(\"created_at\")\n  updatedAt      DateTime @updatedAt @map(\"updated_at\")\n\n  @@map(\"addresses\")\n}\n\nmodel Service {\n  id          String   @id @default(uuid())\n  name        String\n  description String?\n  price       Int // cents\n  duration    Int // minutes\n  medspa      Medspa   @relation(fields: [medspaId], references: [id], onDelete: Cascade)\n  medspaId    String   @map(\"medspa_id\")\n  createdAt   DateTime @default(now()) @map(\"created_at\")\n  updatedAt   DateTime @updatedAt @map(\"updated_at\")\n\n  appointments AppointmentService[]\n\n  @@map(\"services\")\n}\n\nmodel Appointment {\n  id            String               @id @default(uuid())\n  medspaId      String               @map(\"medspa_id\")\n  startTime     DateTime             @map(\"start_time\")\n  status        AppointmentStatus    @default(SCHEDULED)\n  totalDuration Int                  @map(\"total_duration\") // derived from services and denormalized for reads\n  totalPrice    Int                  @map(\"total_price\") // derived from services and denormalized for reads\n  createdAt     DateTime             @default(now()) @map(\"created_at\")\n  updatedAt     DateTime             @updatedAt @map(\"updated_at\")\n  medspa        Medspa               @relation(fields: [medspaId], references: [id], onDelete: Cascade)\n  services      AppointmentService[]\n\n  @@map(\"appointments\")\n}\n\nmodel AppointmentService {\n  id            String   @id @default(uuid())\n  appointmentId String   @map(\"appointment_id\")\n  serviceId     String   @map(\"service_id\")\n  createdAt     DateTime @default(now()) @map(\"created_at\")\n\n  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)\n  service     Service     @relation(fields: [serviceId], references: [id], onDelete: Cascade)\n\n  @@unique([appointmentId, serviceId])\n  @@map(\"appointment_services\")\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -28,7 +28,7 @@ const config: runtime.GetPrismaClientConfig = {
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"firstName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"first_name\"},{\"name\":\"lastName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"last_name\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"email\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"users\"}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Medspa\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"phoneNumber\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"phone_number\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"address\",\"kind\":\"object\",\"type\":\"Address\",\"relationName\":\"AddressToMedspa\"},{\"name\":\"services\",\"kind\":\"object\",\"type\":\"Service\",\"relationName\":\"MedspaToService\"},{\"name\":\"appointments\",\"kind\":\"object\",\"type\":\"Appointment\",\"relationName\":\"AppointmentToMedspa\"}],\"dbName\":\"medspas\"},\"Address\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"streetAddress\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"street_address\"},{\"name\":\"streetAddress2\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"street_address_2\"},{\"name\":\"city\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"state\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"zipCode\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"zip_code\"},{\"name\":\"medspaId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"medspa_id\"},{\"name\":\"medspa\",\"kind\":\"object\",\"type\":\"Medspa\",\"relationName\":\"AddressToMedspa\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"addresses\"},\"Service\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"price\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"duration\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"medspa\",\"kind\":\"object\",\"type\":\"Medspa\",\"relationName\":\"MedspaToService\"},{\"name\":\"medspaId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"medspa_id\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"appointments\",\"kind\":\"object\",\"type\":\"AppointmentService\",\"relationName\":\"AppointmentServiceToService\"}],\"dbName\":\"services\"},\"Appointment\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"medspaId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"medspa_id\"},{\"name\":\"startTime\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"start_time\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"AppointmentStatus\"},{\"name\":\"totalDuration\",\"kind\":\"scalar\",\"type\":\"Int\",\"dbName\":\"total_duration\"},{\"name\":\"totalPrice\",\"kind\":\"scalar\",\"type\":\"Int\",\"dbName\":\"total_price\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"medspa\",\"kind\":\"object\",\"type\":\"Medspa\",\"relationName\":\"AppointmentToMedspa\"},{\"name\":\"services\",\"kind\":\"object\",\"type\":\"AppointmentService\",\"relationName\":\"AppointmentToAppointmentService\"}],\"dbName\":\"appointments\"},\"AppointmentService\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"appointmentId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"appointment_id\"},{\"name\":\"serviceId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"service_id\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"appointment\",\"kind\":\"object\",\"type\":\"Appointment\",\"relationName\":\"AppointmentToAppointmentService\"},{\"name\":\"service\",\"kind\":\"object\",\"type\":\"Service\",\"relationName\":\"AppointmentServiceToService\"}],\"dbName\":\"appointment_services\"}},\"enums\":{},\"types\":{}}")
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
   const { Buffer } = await import('node:buffer')
@@ -58,8 +58,8 @@ export interface PrismaClientConstructor {
    * @example
    * ```
    * const prisma = new PrismaClient()
-   * // Fetch zero or more Users
-   * const users = await prisma.user.findMany()
+   * // Fetch zero or more Medspas
+   * const medspas = await prisma.medspa.findMany()
    * ```
    * 
    * Read more in our [docs](https://pris.ly/d/client).
@@ -80,8 +80,8 @@ export interface PrismaClientConstructor {
  * @example
  * ```
  * const prisma = new PrismaClient()
- * // Fetch zero or more Users
- * const users = await prisma.user.findMany()
+ * // Fetch zero or more Medspas
+ * const medspas = await prisma.medspa.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -175,14 +175,54 @@ export interface PrismaClient<
   }>>
 
       /**
-   * `prisma.user`: Exposes CRUD operations for the **User** model.
+   * `prisma.medspa`: Exposes CRUD operations for the **Medspa** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more Users
-    * const users = await prisma.user.findMany()
+    * // Fetch zero or more Medspas
+    * const medspas = await prisma.medspa.findMany()
     * ```
     */
-  get user(): Prisma.UserDelegate<ExtArgs, { omit: OmitOpts }>;
+  get medspa(): Prisma.MedspaDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.address`: Exposes CRUD operations for the **Address** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Addresses
+    * const addresses = await prisma.address.findMany()
+    * ```
+    */
+  get address(): Prisma.AddressDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.service`: Exposes CRUD operations for the **Service** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Services
+    * const services = await prisma.service.findMany()
+    * ```
+    */
+  get service(): Prisma.ServiceDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.appointment`: Exposes CRUD operations for the **Appointment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Appointments
+    * const appointments = await prisma.appointment.findMany()
+    * ```
+    */
+  get appointment(): Prisma.AppointmentDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.appointmentService`: Exposes CRUD operations for the **AppointmentService** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AppointmentServices
+    * const appointmentServices = await prisma.appointmentService.findMany()
+    * ```
+    */
+  get appointmentService(): Prisma.AppointmentServiceDelegate<ExtArgs, { omit: OmitOpts }>;
 }
 
 export function getPrismaClientClass(): PrismaClientConstructor {
