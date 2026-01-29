@@ -21,14 +21,14 @@ export const createAppointment = async ({
   const services = await prisma.service.findMany({
     where: {
       id: { in: uniqueServiceIds },
-      medspaId, // Ensure services belong to the same medspa
+      medspaId,
     },
   });
   if (services.length !== uniqueServiceIds.length) {
     throw new NotFoundError(`Services provided not found.`);
   }
 
-  // I'm calculating the denormalized prices and durations here
+  // Calculate the denormalized totalPrice and totalDuration
   const totalPrice = services.reduce((sum, service) => sum + service.price, 0);
   const totalDuration = services.reduce(
     (sum, service) => sum + service.duration,
