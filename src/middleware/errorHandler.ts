@@ -46,7 +46,6 @@ export const errorHandler = (
       });
     }
     if (error.code === "P2025") {
-      // Record not found (used in update/delete operations)
       return res.status(404).json({
         error: "Not Found",
         message: "Record not found",

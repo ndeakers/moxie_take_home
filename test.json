@@ -1,0 +1,44 @@
+{
+  "id": "a4a4c83a-f5af-40bf-a1bf-d3c07dbd7330",
+  "medspaId": "afeaaa2c-60b0-400f-8d12-b54c2930d108",
+  "startTime": "2026-02-15T14:00:00.000Z",
+  "status": "SCHEDULED",
+  "totalDuration": 135,
+  "totalPrice": 32500,
+  "createdAt": "2026-01-29T20:44:51.679Z",
+  "updatedAt": "2026-01-29T20:44:51.679Z",
+  "services": [
+    {
+      "id": "4b8ae388-1750-400a-9ad3-2831caa516d4",
+      "appointmentId": "a4a4c83a-f5af-40bf-a1bf-d3c07dbd7330",
+      "serviceId": "559ce56a-c9a1-4f7c-9f72-879266550be2",
+      "createdAt": "2026-01-29T20:44:51.679Z",
+      "service": {
+        "id": "559ce56a-c9a1-4f7c-9f72-879266550be2",
+        "name": "Facial Treatment",
+        "description": "Deep cleansing facial with hydrating mask",
+        "price": 15000,
+        "duration": 60,
+        "medspaId": "afeaaa2c-60b0-400f-8d12-b54c2930d108",
+        "createdAt": "2026-01-29T20:40:19.041Z",
+        "updatedAt": "2026-01-29T20:40:19.041Z"
+      }
+    },
+    {
+      "id": "dd5c1883-1d40-4f79-a6fc-a5835d913c05",
+      "appointmentId": "a4a4c83a-f5af-40bf-a1bf-d3c07dbd7330",
+      "serviceId": "635ed1d8-cf1d-4959-ba66-9590594764e9",
+      "createdAt": "2026-01-29T20:44:51.679Z",
+      "service": {
+        "id": "635ed1d8-cf1d-4959-ba66-9590594764e9",
+        "name": "Botox Injection",
+        "description": "Botox injection",
+        "price": 17500,
+        "duration": 75,
+        "medspaId": "afeaaa2c-60b0-400f-8d12-b54c2930d108",
+        "createdAt": "2026-01-29T20:40:19.062Z",
+        "updatedAt": "2026-01-29T20:42:16.023Z"
+      }
+    }
+  ]
+}

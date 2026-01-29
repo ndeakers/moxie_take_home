@@ -13,17 +13,18 @@ export const createAppointment = async ({
   startTime,
   serviceIds,
 }: CreateAppointmentArgs) => {
-  if (!serviceIds || serviceIds.length === 0) {
-    throw new ValidationError("At least one service must be provided.");
+  const uniqueServiceIds = [...new Set(serviceIds)];
+  if (uniqueServiceIds.length !== serviceIds.length) {
+    throw new ValidationError("Duplicate service IDs are not allowed.");
   }
 
   const services = await prisma.service.findMany({
     where: {
-      id: { in: serviceIds },
+      id: { in: uniqueServiceIds },
       medspaId, // Ensure services belong to the same medspa
     },
   });
-  if (services.length !== serviceIds.length) {
+  if (services.length !== uniqueServiceIds.length) {
     throw new NotFoundError(`Services provided not found.`);
   }
 
@@ -43,7 +44,7 @@ export const createAppointment = async ({
       totalDuration,
       status: AppointmentStatus.SCHEDULED,
       services: {
-        create: serviceIds.map((serviceId) => ({
+        create: uniqueServiceIds.map((serviceId) => ({
           serviceId,
         })),
       },

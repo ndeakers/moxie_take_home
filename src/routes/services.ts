@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import ServiceService from "../services/ServicesService";
 import { ValidationError } from "../utils/errors";
+import { validatePriceAndDuration } from "../utils/serviceValidation";
 
 const router = express.Router();
 
@@ -22,7 +23,7 @@ router.patch("/:id", async (req: Request, res: Response, next) => {
     const { name, description, price, duration } = req.body;
 
     if (
-      !name &&
+      name === undefined &&
       description === undefined &&
       price === undefined &&
       duration === undefined
@@ -30,12 +31,17 @@ router.patch("/:id", async (req: Request, res: Response, next) => {
       throw new ValidationError("At least one update field must be provided.");
     }
 
+    const { price: priceNum, duration: durationNum } = validatePriceAndDuration(
+      price,
+      duration,
+    );
+
     const service = await ServiceService.updateService({
       serviceId: id,
       name,
       description,
-      price,
-      duration,
+      price: priceNum,
+      duration: durationNum,
     });
 
     return res.status(200).json(service);

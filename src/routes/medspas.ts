@@ -3,6 +3,7 @@ import MedspaService from "../services/MedspaService";
 import ServiceService from "../services/ServicesService";
 import { ValidationError } from "../utils/errors";
 import AppointmentService from "../services/AppointmentService";
+import { validatePriceAndDuration } from "../utils/serviceValidation";
 
 const router = express.Router();
 
@@ -22,17 +23,25 @@ router.post("/:id/services", async (req: Request, res: Response, next) => {
   try {
     const { id: medspaId } = req.params;
     const { name, description, price, duration } = req.body;
-
-    if (!name || !price || !duration) {
+    if (
+      !name ||
+      price === undefined ||
+      price === null ||
+      duration === undefined ||
+      duration === null
+    ) {
       throw new ValidationError("name, price, and duration are required.");
     }
-
+    const { price: priceNum, duration: durationNum } = validatePriceAndDuration(
+      price,
+      duration,
+    );
     const service = await ServiceService.createService({
       medspaId,
       name,
       description,
-      price,
-      duration,
+      price: priceNum,
+      duration: durationNum,
     });
 
     return res.status(201).json(service);
@@ -46,9 +55,17 @@ router.post("/:id/appointments", async (req: Request, res: Response, next) => {
   try {
     const { id } = req.params;
     const { startTime, serviceIds } = req.body;
+    if (!startTime) throw new ValidationError("Start Time must be provided.");
+    if (!serviceIds || !Array.isArray(serviceIds) || serviceIds.length === 0) {
+      throw new ValidationError("At least one service must be provided.");
+    }
+    const startDate = new Date(startTime);
+    if (Number.isNaN(startDate.getTime())) {
+      throw new ValidationError("Start time must be a valid date.");
+    }
     const appointment = await AppointmentService.createAppointment({
       medspaId: id,
-      startTime,
+      startTime: startDate,
       serviceIds,
     });
     return res.status(201).json(appointment);
